@@ -35,8 +35,22 @@ def main():
     binary = executable.read_bytes()
     require(binary[:4] == b"\x7fELF" and len(binary) > 20, "Recovery is not an ELF executable")
     require(struct.unpack_from("<H", binary, 18)[0] == 183, "Recovery is not AArch64")
-    require(b"Yet Another Recovery Project" in binary, "YARP language resources are missing")
-    require(b"gui2" in binary.lower(), "GUI2 runtime markers are missing")
+    # libgui2 is a shared library, so the YARP and GUI2 identifiers may live in a
+    # staged shared object rather than in the recovery executable itself.
+    yarp_owner = None
+    gui2_owner = None
+    staged_objects = [executable] + sorted(
+        path for path in root.rglob("*.so") if path.is_file())
+    for staged in staged_objects:
+        blob = staged.read_bytes()
+        if yarp_owner is None and b"Yet Another Recovery Project" in blob:
+            yarp_owner = staged.relative_to(root).as_posix()
+        if gui2_owner is None and b"gui2" in blob.lower():
+            gui2_owner = staged.relative_to(root).as_posix()
+        if yarp_owner and gui2_owner:
+            break
+    require(yarp_owner is not None, "YARP language resources are missing")
+    require(gui2_owner is not None, "GUI2 runtime markers are missing")
     fonts = ["wqy-microhei.ttf", "DroidSansMono.ttf"]
     for font in fonts:
         path = root / "twres/fonts" / font
@@ -51,6 +65,7 @@ def main():
         "ramdisk_bytes": ramdisk_size, "ramdisk_compression": "lz4",
         "encoded_os_version": os_version,
         "recovery_architecture": "aarch64", "yarp_resources": True,
+        "yarp_marker_object": yarp_owner, "gui2_marker_object": gui2_owner,
         "gui2_fonts": fonts, "pandora_variant": True,
         "validation_scope": "Build and static checks only; on-device boot and decryption are untested."
     }
