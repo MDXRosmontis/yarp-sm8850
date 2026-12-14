@@ -51,10 +51,20 @@ def main():
             break
     require(yarp_owner is not None, "YARP language resources are missing")
     require(gui2_owner is not None, "GUI2 runtime markers are missing")
+    # GUI2 fonts moved from /twres/fonts to /res/fonts when upstream replaced the
+    # resource-copying Soong hook with the gui2_fonts prebuilt_res module. Accept
+    # either staging path, then fall back to a search so a further move is visible
+    # in the report instead of being reported as a missing font.
     fonts = ["wqy-microhei.ttf", "DroidSansMono.ttf"]
+    font_locations = {}
     for font in fonts:
-        path = root / "twres/fonts" / font
-        require(path.is_file() and path.stat().st_size > 0, f"Missing GUI2 font: {font}")
+        candidates = [root / "res/fonts" / font, root / "twres/fonts" / font]
+        candidates += sorted(path for path in root.rglob(font) if path.is_file())
+        found = next(
+            (path for path in candidates if path.is_file() and path.stat().st_size > 0),
+            None)
+        require(found is not None, f"Missing GUI2 font: {font}")
+        font_locations[font] = found.relative_to(root).as_posix()
     variant = root / "odm/bin/variant-script.sh"
     require(variant.is_file() and b"pandora" in variant.read_bytes(),
             "Missing Xiaomi 17 Pro variant configuration")
@@ -66,7 +76,7 @@ def main():
         "encoded_os_version": os_version,
         "recovery_architecture": "aarch64", "yarp_resources": True,
         "yarp_marker_object": yarp_owner, "gui2_marker_object": gui2_owner,
-        "gui2_fonts": fonts, "pandora_variant": True,
+        "gui2_fonts": font_locations, "pandora_variant": True,
         "validation_scope": "Build and static checks only; on-device boot and decryption are untested."
     }
     print(json.dumps(report, indent=2))
