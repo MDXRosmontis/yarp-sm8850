@@ -49,9 +49,9 @@ case "${1:-}" in
   package)
     product_root="${source_root}/out/target/product/sm8850"
     python3 "${builder_root}/scripts/verify-image.py" "${product_root}" > "${dist_root}/verification.json"
-    cp "${product_root}/recovery.img" "${dist_root}/YARP-sm8850-8a58fc3-recovery.img"
+    cp "${product_root}/recovery.img" "${dist_root}/YARP-sm8850-06dee2564-recovery.img"
     cd "${dist_root}"
-    sha256sum YARP-sm8850-8a58fc3-recovery.img > SHA256SUMS.txt
+    sha256sum YARP-sm8850-06dee2564-recovery.img > SHA256SUMS.txt
     cat verification.json
     ;;
   *)

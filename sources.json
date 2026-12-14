@@ -5,7 +5,7 @@
   },
   "projects": [
     {"name": "android_build_soong", "path": "build/soong", "revision": "95e4cb167d65d5f2a034f1eeac73a920adebc09d"},
-    {"name": "android_bootable_recovery", "path": "bootable/recovery", "revision": "8a58fc3b586b8a908337fa87529cfbbb119ec7bb"},
+    {"name": "android_bootable_recovery", "path": "bootable/recovery", "revision": "06dee2564f56ed0ab319686dfd3302d8ed06276d"},
     {"name": "android_external_lvgl", "path": "external/lvgl", "revision": "992dd52fc5112b24845078ea60c1cf1e2e27c5b5"},
     {"name": "android_external_libvpx", "path": "external/libvpx", "revision": "f42506c3faf4592a9d8929c9ca832fd72fff94a0"},
     {"name": "android_external_libwebm", "path": "external/libwebm", "revision": "99fcd14602ba76998d086b602f29a243e1d5c835"}
